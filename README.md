@@ -4,29 +4,25 @@ ALC is a set of nine portable agent skills for a lean, artifact-driven workflow:
 
 ## Install with npx
 
+Source: <https://github.com/mdhb2/alc-skills>
+
 Run the installer in your project root:
 
 ```sh
-npx agentic-lean-coding init
+npx github:mdhb2/alc-skills init
 ```
 
 This creates `.alc/` (`config.md`, `tickets/`, `archive/`) and writes two adapter notes to `.alc/adapters/` (`opencode.md`, `omp.md`).
 
-To copy the skills into your agent's skills directory:
+To copy the nine skills into your agent's skills directory:
 
 ```sh
-npx agentic-lean-coding install-skills --to <your-skills-dir>
+npx github:mdhb2/alc-skills install-skills --to <your-skills-dir>
 ```
 
-> The package is not published to npm yet. Until it is, install from a local tarball:
->
-> ```sh
-> npm pack                                   # in this repo: creates agentic-lean-coding-0.1.0.tgz
-> npx --yes --package ./agentic-lean-coding-0.1.0.tgz alc init
-> npx --yes --package ./agentic-lean-coding-0.1.0.tgz alc install-skills --to <your-skills-dir>
-> ```
+Pin a branch, tag, or commit by appending it: `npx github:mdhb2/alc-skills#<ref> init`.
 
-Requires Node.js 18 or newer. No runtime dependencies.
+Requires Node.js 18 or newer. No runtime dependencies. The `alc` command is also available after `npx` as `npx github:mdhb2/alc-skills <command>`.
 
 ### Where to copy the skills
 

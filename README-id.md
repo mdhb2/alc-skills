@@ -4,29 +4,25 @@ ALC adalah kumpulan sembilan skill agen yang portabel untuk alur kerja ringan be
 
 ## Instal dengan npx
 
+Sumber: <https://github.com/mdhb2/alc-skills>
+
 Jalankan installer di root proyek Anda:
 
 ```sh
-npx agentic-lean-coding init
+npx github:mdhb2/alc-skills init
 ```
 
 Perintah ini membuat `.alc/` (`config.md`, `tickets/`, `archive/`) dan menulis dua catatan adapter ke `.alc/adapters/` (`opencode.md`, `omp.md`).
 
-Untuk menyalin skill ke direktori skill agen Anda:
+Untuk menyalin sembilan skill ke direktori skill agen Anda:
 
 ```sh
-npx agentic-lean-coding install-skills --to <direktori-skill-anda>
+npx github:mdhb2/alc-skills install-skills --to <direktori-skill-anda>
 ```
 
-> Paket ini belum dipublikasikan ke npm. Sampai itu terjadi, instal dari tarball lokal:
->
-> ```sh
-> npm pack                                   # di repo ini: membuat agentic-lean-coding-0.1.0.tgz
-> npx --yes --package ./agentic-lean-coding-0.1.0.tgz alc init
-> npx --yes --package ./agentic-lean-coding-0.1.0.tgz alc install-skills --to <direktori-skill-anda>
-> ```
+Pin branch, tag, atau commit dengan menambahkannya: `npx github:mdhb2/alc-skills#<ref> init`.
 
-Membutuhkan Node.js 18 atau lebih baru. Tanpa dependensi runtime.
+Membutuhkan Node.js 18 atau lebih baru. Tanpa dependensi runtime. Perintah `alc` juga bisa dipanggil lewat `npx github:mdhb2/alc-skills <perintah>`.
 
 ### Di mana menyalin skill
 
