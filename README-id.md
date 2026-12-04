@@ -2,6 +2,20 @@
 
 ALC adalah kumpulan sembilan skill agen yang portabel untuk alur kerja ringan berbasis artefak: klarifikasi → rencana → implementasi → verifikasi → penerimaan. Setiap skill adalah satu folder berisi `SKILL.md` yang bisa dibaca agen mana pun. CLI `alc` tanpa dependensi mengelola catatan proyek di `.alc/` dan menyalin skill ke direktori yang Anda pilih.
 
+## Instal dengan skills CLI
+
+Satu perintah memasang sembilan skill secara global (tanpa path, tanpa langkah tambahan):
+
+```sh
+npx skills add https://github.com/mdhb2/alc-skills -g -y
+```
+
+Untuk menghapus:
+
+```sh
+npx skills remove alcs-ask alcs-build alcs-plan alcs-init alcs-explore alcs-ticket alcs-task-proposal alcs-resume alcs-log -g -y
+```
+
 ## Instal dengan npx
 
 Sumber: <https://github.com/mdhb2/alc-skills>

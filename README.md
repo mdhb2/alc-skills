@@ -2,6 +2,20 @@
 
 ALC is a set of nine portable agent skills for a lean, artifact-driven workflow: clarify → plan → build → verify → accept. Each skill is a single `SKILL.md` folder that any agent can read. A zero-dependency `alc` CLI manages project records under `.alc/` and copies the skills to a destination you choose.
 
+## Install with skills CLI
+
+One command installs all nine skills globally (no path, no extra step):
+
+```sh
+npx skills add https://github.com/mdhb2/alc-skills -g -y
+```
+
+Uninstall them with:
+
+```sh
+npx skills remove alcs-ask alcs-build alcs-plan alcs-init alcs-explore alcs-ticket alcs-task-proposal alcs-resume alcs-log -g -y
+```
+
 ## Install with npx
 
 Source: <https://github.com/mdhb2/alc-skills>
