@@ -1,5 +1,5 @@
 ---
-name: alc-explore
+name: alcs-explore
 description: Explore an unclear or complex product or engineering request before committing to implementation.
 ---
 

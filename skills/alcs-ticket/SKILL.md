@@ -1,5 +1,5 @@
 ---
-name: alc-ticket
+name: alcs-ticket
 description: Create, inspect, update, complete, archive, or remove ALC tickets under `.alc/tickets`.
 ---
 

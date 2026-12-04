@@ -1,5 +1,5 @@
 ---
-name: alc-task-proposal
+name: alcs-task-proposal
 description: Turn an approved direction into a small, reviewable task proposal with PRD and Intent artifacts.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: alc-log
+name: alcs-log
 description: Record important ALC decisions, progress, verification results, and blockers with evidence.
 ---
 

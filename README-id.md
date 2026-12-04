@@ -55,9 +55,9 @@ Mulai ulang atau muat ulang agen setelah menyalin, supaya skill muncul.
 
 ## Cara kerjanya
 
-1. **Skill** (`skills/alc-*/SKILL.md`) memuat alur kerja. Frontmatter hanya berisi `name` dan `description`, sehingga file tetap portabel.
-2. **Skill utama** (`alc-ask`, `alc-plan`, `alc-build`) dijalankan berurutan. Tiap skill menyebut apa yang tidak boleh dilakukan dan mengakhiri balasan dengan baris `👉 **Next action:**` yang menyebut satu langkah spesifik berikutnya.
-3. **Skill pendukung** (`alc-init`, `alc-explore`, `alc-ticket`, `alc-task-proposal`, `alc-resume`, `alc-log`) dipanggil oleh skill utama bila dibutuhkan.
+1. **Skill** (`skills/alcs-*/SKILL.md`) memuat alur kerja. Frontmatter hanya berisi `name` dan `description`, sehingga file tetap portabel.
+2. **Skill utama** (`alcs-ask`, `alcs-plan`, `alcs-build`) dijalankan berurutan. Tiap skill menyebut apa yang tidak boleh dilakukan dan mengakhiri balasan dengan baris `👉 **Next action:**` yang menyebut satu langkah spesifik berikutnya.
+3. **Skill pendukung** (`alcs-init`, `alcs-explore`, `alcs-ticket`, `alcs-task-proposal`, `alcs-resume`, `alcs-log`) dipanggil oleh skill utama bila dibutuhkan.
 4. **Catatan** disimpan di `.alc/` proyek Anda: tiket sebagai folder, task di `roadmap.md`, dan satu log per tiket.
 5. **Gerbang persetujuan** bersifat eksplisit. Folder task hanya dibuat setelah Anda menyetujui (`alc task create … --yes`). Tiket berpindah ke `doing` atau `done` hanya dengan `--yes`. Tiket hanya bisa selesai jika setiap item `required` di `roadmap.md` sudah `done`.
 
@@ -70,28 +70,28 @@ Skill tidak bisa menegakkan izin secara teknis. Batas tulis (ask dan plan tidak 
 ### Alur tipikal
 
 ```
-alc-ask   → mengklarifikasi permintaan, merekomendasikan alc-plan jika multi-langkah
-alc-plan  → tiket + roadmap + proposal task (prd.md, intent.md)
+alcs-ask   → mengklarifikasi permintaan, merekomendasikan alcs-plan jika multi-langkah
+alcs-plan  → tiket + roadmap + proposal task (prd.md, intent.md)
             Anda setujui → alc task create <tiket> <nama> --yes
-alc-build → mengimplementasikan task yang disetujui, melaporkan bukti
+alcs-build → mengimplementasikan task yang disetujui, melaporkan bukti
             Anda terima → tandai task done di roadmap.md
 ```
 
-Pekerjaan yang terhenti dilanjutkan dengan `alc-resume`; keputusan dan bukti dicatat dengan `alc-log`.
+Pekerjaan yang terhenti dilanjutkan dengan `alcs-resume`; keputusan dan bukti dicatat dengan `alcs-log`.
 
 ## Skill
 
 | Skill | Jenis | Fungsi |
 |---|---|---|
-| `alc-ask` | utama | Mengklarifikasi permintaan, mendaftar risiko dan ketidakpastian, dan merekomendasikan langkah terkecil berikutnya. Tidak menulis kode. |
-| `alc-plan` | utama | Menjelajahi kebutuhan, membuat tiket dan roadmap, serta menyusun proposal task untuk persetujuan Anda. Hanya menulis di bawah `.alc/`. |
-| `alc-build` | utama | Mengimplementasikan task yang disetujui dalam lingkup, dan melaporkan file yang berubah, perintah yang dijalankan, dan hasilnya. Bertanya sebelum memperluas lingkup. |
-| `alc-init` | pendukung | Memeriksa atau menyiapkan tata letak `.alc/` dan catatan adapter tanpa mereset data yang ada. |
-| `alc-explore` | pendukung | Menyelidiki permintaan yang belum jelas, membandingkan opsi praktis, dan mencatat temuan di tiket. |
-| `alc-ticket` | pendukung | Membuat, mendaftar, menampilkan, memindahkan, mengarsipkan, atau menghapus tiket. Perubahan status membutuhkan `--yes`. |
-| `alc-task-proposal` | pendukung | Menyusun `prd.md` dan `intent.md` untuk item roadmap yang dipilih. Membuat folder task hanya setelah disetujui. |
-| `alc-resume` | pendukung | Membangun ulang konteks dari `.alc/` dan repo, lalu merangkum yang sudah selesai, sisa, dan hambatan. |
-| `alc-log` | pendukung | Menambahkan entri bertanggal dan faktual (keputusan, bukti, hambatan, langkah berikutnya) ke `log.md` tiket. |
+| `alcs-ask` | utama | Mengklarifikasi permintaan, mendaftar risiko dan ketidakpastian, dan merekomendasikan langkah terkecil berikutnya. Tidak menulis kode. |
+| `alcs-plan` | utama | Menjelajahi kebutuhan, membuat tiket dan roadmap, serta menyusun proposal task untuk persetujuan Anda. Hanya menulis di bawah `.alc/`. |
+| `alcs-build` | utama | Mengimplementasikan task yang disetujui dalam lingkup, dan melaporkan file yang berubah, perintah yang dijalankan, dan hasilnya. Bertanya sebelum memperluas lingkup. |
+| `alcs-init` | pendukung | Memeriksa atau menyiapkan tata letak `.alc/` dan catatan adapter tanpa mereset data yang ada. |
+| `alcs-explore` | pendukung | Menyelidiki permintaan yang belum jelas, membandingkan opsi praktis, dan mencatat temuan di tiket. |
+| `alcs-ticket` | pendukung | Membuat, mendaftar, menampilkan, memindahkan, mengarsipkan, atau menghapus tiket. Perubahan status membutuhkan `--yes`. |
+| `alcs-task-proposal` | pendukung | Menyusun `prd.md` dan `intent.md` untuk item roadmap yang dipilih. Membuat folder task hanya setelah disetujui. |
+| `alcs-resume` | pendukung | Membangun ulang konteks dari `.alc/` dan repo, lalu merangkum yang sudah selesai, sisa, dan hambatan. |
+| `alcs-log` | pendukung | Menambahkan entri bertanggal dan faktual (keputusan, bukti, hambatan, langkah berikutnya) ke `log.md` tiket. |
 
 ## Referensi CLI
 

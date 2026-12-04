@@ -1,5 +1,5 @@
 ---
-name: alc-build
+name: alcs-build
 description: Implements an explicitly approved ALC task within scope and reports verifiable evidence.
 ---
 
@@ -11,9 +11,9 @@ Make the smallest maintainable change. Preserve user changes. Run the verificati
 
 ## Calls
 
-- `alc-resume` when resuming interrupted work.
-- `alc-log` to record decisions, results, and blockers in the ticket log.
-- `alc-ticket` to change ticket status or update the roadmap.
+- `alcs-resume` when resuming interrupted work.
+- `alcs-log` to record decisions, results, and blockers in the ticket log.
+- `alcs-ticket` to change ticket status or update the roadmap.
 
 ## Stop conditions
 

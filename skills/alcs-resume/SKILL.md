@@ -1,5 +1,5 @@
 ---
-name: alc-resume
+name: alcs-resume
 description: Resume interrupted ALC work from durable project records and evidence.
 ---
 

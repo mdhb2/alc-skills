@@ -1,5 +1,5 @@
 ---
-name: alc-init
+name: alcs-init
 description: Initialize or validate ALC's project workflow, `.alc` folders, installed runtime assets, and skills.
 ---
 

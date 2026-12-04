@@ -55,9 +55,9 @@ Restart or reload your agent after copying so the skills appear.
 
 ## How it works
 
-1. **Skills** (`skills/alc-*/SKILL.md`) hold the workflow. Frontmatter has only `name` and `description`, so the files stay portable.
-2. **Primary skills** (`alc-ask`, `alc-plan`, `alc-build`) run in sequence. Each one states what it must not do and ends its reply with a `👉 **Next action:**` line naming one specific next step.
-3. **Meta skills** (`alc-init`, `alc-explore`, `alc-ticket`, `alc-task-proposal`, `alc-resume`, `alc-log`) are called by the primary skills when needed.
+1. **Skills** (`skills/alcs-*/SKILL.md`) hold the workflow. Frontmatter has only `name` and `description`, so the files stay portable.
+2. **Primary skills** (`alcs-ask`, `alcs-plan`, `alcs-build`) run in sequence. Each one states what it must not do and ends its reply with a `👉 **Next action:**` line naming one specific next step.
+3. **Meta skills** (`alcs-init`, `alcs-explore`, `alcs-ticket`, `alcs-task-proposal`, `alcs-resume`, `alcs-log`) are called by the primary skills when needed.
 4. **Records** live in your project's `.alc/`: tickets as folders, tasks in `roadmap.md`, and a log per ticket.
 5. **Approval gates** are explicit. A task folder is created only after you approve it (`alc task create … --yes`). A ticket moves to `doing` or `done` only with `--yes`. A ticket can be completed only when every `required` roadmap item is `done`.
 
@@ -70,28 +70,28 @@ Skills cannot enforce permissions. The write limits (ask and plan may not write 
 ### Typical flow
 
 ```
-alc-ask  → clarifies the request, recommends alc-plan if multi-step
-alc-plan → ticket + roadmap + task proposal (prd.md, intent.md)
+alcs-ask  → clarifies the request, recommends alcs-plan if multi-step
+alcs-plan → ticket + roadmap + task proposal (prd.md, intent.md)
            you approve → alc task create <ticket> <name> --yes
-alc-build → implements the approved task, reports evidence
+alcs-build → implements the approved task, reports evidence
            you accept → mark the task done in roadmap.md
 ```
 
-Interrupted work resumes with `alc-resume`; decisions and evidence are recorded with `alc-log`.
+Interrupted work resumes with `alcs-resume`; decisions and evidence are recorded with `alcs-log`.
 
 ## Skills
 
 | Skill | Kind | What it does |
 |---|---|---|
-| `alc-ask` | primary | Clarifies a request, lists risks and unknowns, and recommends the smallest next step. Does not write code. |
-| `alc-plan` | primary | Explores requirements, creates tickets and roadmaps, and drafts task proposals for your approval. Writes only under `.alc/`. |
-| `alc-build` | primary | Implements an approved task within scope and reports changed files, commands run, and results. Asks before expanding scope. |
-| `alc-init` | meta | Checks or sets up the `.alc/` layout and adapter notes without resetting existing data. |
-| `alc-explore` | meta | Investigates an unclear request, compares practical options, and records findings in the ticket. |
-| `alc-ticket` | meta | Creates, lists, shows, moves, archives, or deletes tickets. Status changes need `--yes`. |
-| `alc-task-proposal` | meta | Drafts `prd.md` and `intent.md` for a selected roadmap item. Creates the task folder only after approval. |
-| `alc-resume` | meta | Rebuilds context from `.alc/` and the repo, then summarizes done, remaining, and blockers. |
-| `alc-log` | meta | Appends dated, factual entries (decision, evidence, blocker, next) to the ticket's `log.md`. |
+| `alcs-ask` | primary | Clarifies a request, lists risks and unknowns, and recommends the smallest next step. Does not write code. |
+| `alcs-plan` | primary | Explores requirements, creates tickets and roadmaps, and drafts task proposals for your approval. Writes only under `.alc/`. |
+| `alcs-build` | primary | Implements an approved task within scope and reports changed files, commands run, and results. Asks before expanding scope. |
+| `alcs-init` | meta | Checks or sets up the `.alc/` layout and adapter notes without resetting existing data. |
+| `alcs-explore` | meta | Investigates an unclear request, compares practical options, and records findings in the ticket. |
+| `alcs-ticket` | meta | Creates, lists, shows, moves, archives, or deletes tickets. Status changes need `--yes`. |
+| `alcs-task-proposal` | meta | Drafts `prd.md` and `intent.md` for a selected roadmap item. Creates the task folder only after approval. |
+| `alcs-resume` | meta | Rebuilds context from `.alc/` and the repo, then summarizes done, remaining, and blockers. |
+| `alcs-log` | meta | Appends dated, factual entries (decision, evidence, blocker, next) to the ticket's `log.md`. |
 
 ## CLI reference
 

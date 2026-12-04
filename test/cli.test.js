@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { main } from '../bin/alc.js';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKILL_IDS = ['alc-ask', 'alc-plan', 'alc-build', 'alc-init', 'alc-explore', 'alc-ticket', 'alc-task-proposal', 'alc-resume', 'alc-log'];
+const SKILL_IDS = ['alcs-ask', 'alcs-plan', 'alcs-build', 'alcs-init', 'alcs-explore', 'alcs-ticket', 'alcs-task-proposal', 'alcs-resume', 'alcs-log'];
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'alc-test-'));
@@ -61,18 +61,18 @@ test('package ships exactly 9 skills, each with only name and description in fro
 });
 
 test('primary skills carry stop conditions and the exact next-action footer; meta skills do not require one', () => {
-  for (const id of ['alc-ask', 'alc-plan', 'alc-build']) {
+  for (const id of ['alcs-ask', 'alcs-plan', 'alcs-build']) {
     const text = fs.readFileSync(path.join(PKG, 'skills', id, 'SKILL.md'), 'utf8');
     assert.match(text, /^## Stop conditions$/m, `${id} stop conditions`);
     assert.match(text, /Treat this paragraph as a hard rule; no runtime enforces it for you\./, `${id} hard-rule sentence`);
     assert.match(text, /^👉 \*\*Next action:\*\* <one specific step/m, `${id} footer shape`);
   }
-  const ask = fs.readFileSync(path.join(PKG, 'skills', 'alc-ask', 'SKILL.md'), 'utf8');
+  const ask = fs.readFileSync(path.join(PKG, 'skills', 'alcs-ask', 'SKILL.md'), 'utf8');
   assert.match(ask, /Never write implementation code/);
-  const plan = fs.readFileSync(path.join(PKG, 'skills', 'alc-plan', 'SKILL.md'), 'utf8');
+  const plan = fs.readFileSync(path.join(PKG, 'skills', 'alcs-plan', 'SKILL.md'), 'utf8');
   assert.match(plan, /Never implement application code/);
-  assert.match(plan, /alc-build/);
-  const build = fs.readFileSync(path.join(PKG, 'skills', 'alc-build', 'SKILL.md'), 'utf8');
+  assert.match(plan, /alcs-build/);
+  const build = fs.readFileSync(path.join(PKG, 'skills', 'alcs-build', 'SKILL.md'), 'utf8');
   assert.match(build, /Never silently expand scope/);
 });
 
@@ -144,15 +144,15 @@ test('install-skills keeps a differing skill as a conflict; --force backs it up 
   const f = fixture(t);
   assert.equal(run(f.project, 'init').status, 0);
   assert.equal(run(f.project, 'install-skills', '--to', f.dest).status, 0);
-  const target = path.join(f.dest, 'alc-ask', 'SKILL.md');
+  const target = path.join(f.dest, 'alcs-ask', 'SKILL.md');
   fs.appendFileSync(target, '\nuser change\n');
   const kept = run(f.project, 'install-skills', '--to', f.dest);
-  assert.match(kept.stdout, /Conflicts: alc-ask\/SKILL\.md/);
+  assert.match(kept.stdout, /Conflicts: alcs-ask\/SKILL\.md/);
   assert.match(fs.readFileSync(target, 'utf8'), /user change/);
   const forced = run(f.project, 'install-skills', '--to', f.dest, '--force');
   assert.equal(forced.status, 0, forced.stderr);
   assert.doesNotMatch(fs.readFileSync(target, 'utf8'), /user change/);
-  assert.ok(fs.readdirSync(path.join(alc(f.project), 'backups')).some((x) => x.endsWith('alc-ask_SKILL.md')));
+  assert.ok(fs.readdirSync(path.join(alc(f.project), 'backups')).some((x) => x.endsWith('alcs-ask_SKILL.md')));
 });
 
 test('install-skills refuses symlinks inside the destination tree', (t) => {
@@ -161,7 +161,7 @@ test('install-skills refuses symlinks inside the destination tree', (t) => {
   const outside = path.join(f.root, 'outside');
   fs.mkdirSync(outside);
   fs.mkdirSync(f.dest);
-  fs.symlinkSync(outside, path.join(f.dest, 'alc-ask'), 'dir');
+  fs.symlinkSync(outside, path.join(f.dest, 'alcs-ask'), 'dir');
   const result = run(f.project, 'install-skills', '--to', f.dest);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Refusing symlink/);
@@ -173,13 +173,13 @@ test('uninstall requires confirmation, removes only unchanged skill files, and p
   assert.equal(run(f.project, 'init').status, 0);
   assert.equal(run(f.project, 'install-skills', '--to', f.dest).status, 0);
   assert.equal(run(f.project, 'ticket', 'create', 'Keep my data').status, 0);
-  const edited = path.join(f.dest, 'alc-ask', 'SKILL.md');
+  const edited = path.join(f.dest, 'alcs-ask', 'SKILL.md');
   fs.appendFileSync(edited, '\nkeep me\n');
   assert.notEqual(run(f.project, 'uninstall', '--to', f.dest).status, 0);
   const result = run(f.project, 'uninstall', '--yes');
   assert.equal(result.status, 0, result.stderr);
   assert.ok(fs.existsSync(edited), 'modified skill must survive');
-  assert.equal(fs.existsSync(path.join(f.dest, 'alc-plan', 'SKILL.md')), false);
+  assert.equal(fs.existsSync(path.join(f.dest, 'alcs-plan', 'SKILL.md')), false);
   assert.ok(fs.existsSync(path.join(alc(f.project), 'config.md')));
   assert.equal(ticketFolders(f.project).length, 1, '.alc ticket data must survive uninstall');
 });
@@ -319,7 +319,7 @@ test("status and uninstall --global act on each global manifest and keep modifie
   assert.equal(run(f.project, "install-skills", "--global", "--home", home).status, 0);
   const status = run(f.project, "status", "--global", "--home", home);
   assert.match(status.stdout, /global opencode .*: 9 unchanged managed, 0 modified, 0 missing/);
-  const edited = path.join(home, ".config", "opencode", "skills", "alc-ask", "SKILL.md");
+  const edited = path.join(home, ".config", "opencode", "skills", "alcs-ask", "SKILL.md");
   fs.appendFileSync(edited, "\nuser change\n");
   assert.notEqual(run(f.project, "uninstall", "--global", "--home", home).status, 0, "uninstall needs --yes");
   const result = run(f.project, "uninstall", "--global", "--home", home, "--yes");

@@ -10,17 +10,17 @@ All ALC behavior ships as `SKILL.md` skills. No agents and no slash-commands are
 
 Nine skills, in OpenCode (`skills/<id>/SKILL.md`) and OMP (`.omp/skills/<id>/SKILL.md`) layout:
 
-- `alc-ask` — intake and clarification; no repo writes beyond `.alc/`.
-- `alc-plan` — tickets, roadmap, and task proposals; no code edits.
-- `alc-build` — bounded, approved-scope implementation with verification evidence.
-- `alc-init` — initialize `.alc/` in a project.
-- `alc-explore` — read-only codebase exploration producing a handoff brief.
-- `alc-ticket` — create, inspect, update, complete, archive, or remove tickets.
-- `alc-task-proposal` — draft `prd.md` + `intent.md` for an approved direction.
-- `alc-resume` — resume a ticket or task from its `.alc/` artifacts.
-- `alc-log` — append timestamped entries to ticket `log.md`.
+- `alcs-ask` — intake and clarification; no repo writes beyond `.alc/`.
+- `alcs-plan` — tickets, roadmap, and task proposals; no code edits.
+- `alcs-build` — bounded, approved-scope implementation with verification evidence.
+- `alcs-init` — initialize `.alc/` in a project.
+- `alcs-explore` — read-only codebase exploration producing a handoff brief.
+- `alcs-ticket` — create, inspect, update, complete, archive, or remove tickets.
+- `alcs-task-proposal` — draft `prd.md` + `intent.md` for an approved direction.
+- `alcs-resume` — resume a ticket or task from its `.alc/` artifacts.
+- `alcs-log` — append timestamped entries to ticket `log.md`.
 
-`alc-ask`, `alc-plan`, and `alc-build` carry over the reff agent bodies into skill form: the role prompt, the hard restrictions, and the `👉 Next action` footer.
+`alcs-ask`, `alcs-plan`, and `alcs-build` carry over the reff agent bodies into skill form: the role prompt, the hard restrictions, and the `👉 Next action` footer.
 
 ## Removal boundary
 
@@ -38,7 +38,7 @@ Approval gates: `task create --yes` only after explicit user approval; `doing`/`
 
 ## Execution rules
 
-Every `alc-ask`, `alc-plan`, and `alc-build` skill response ends with a separated block: one blank line, then `---`, then exactly `👉 **Next action:** <one specific step>`.
+Every `alcs-ask`, `alcs-plan`, and `alcs-build` skill response ends with a separated block: one blank line, then `---`, then exactly `👉 **Next action:** <one specific step>`.
 
 The ask/plan write boundary is two-layered: a hard prompt restriction (no repo writes outside `.alc/`, planning artifacts only) plus OpenCode frontmatter `permission` enforcement (`edit` denied outside `.alc/`, `bash` denied or allowlisted, `task` subagent delegation denied). This is prompt-only on OMP: OMP has no path-scoped permission fields, so the restriction is stated as a hard instruction in the skill body with no runtime enforcement claim.
 
