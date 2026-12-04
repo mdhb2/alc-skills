@@ -272,3 +272,40 @@ test('help and unknown command handling', (t) => {
   assert.notEqual(bad.status, 0);
   assert.match(bad.stderr, /Unknown command: bogus/);
 });
+
+test('install-skills --global writes the manifest to the home directory, not the project', (t) => {
+  const f = fixture(t);
+  const home = path.join(f.root, 'home');
+  fs.mkdirSync(home);
+  const result = run(f.project, 'install-skills', '--to', f.dest, '--global', '--home', home);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /install-skills \(global\)/);
+  assert.deepEqual(fs.readdirSync(f.dest).sort(), [...SKILL_IDS].sort());
+  assert.ok(fs.existsSync(path.join(home, '.alc', 'managed-skills-global.json')), 'global manifest under home');
+  assert.equal(fs.existsSync(path.join(f.project, '.alc')), false, 'global install must not create project .alc/');
+});
+
+test('install-skills --global requires an explicit --to destination', (t) => {
+  const f = fixture(t);
+  const home = path.join(f.root, 'home');
+  fs.mkdirSync(home);
+  const result = run(f.project, 'install-skills', '--global', '--home', home);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Usage: alc install-skills --to <DIR>/);
+});
+
+test('status and uninstall --global act only on the global manifest and keep modified files', (t) => {
+  const f = fixture(t);
+  const home = path.join(f.root, 'home');
+  fs.mkdirSync(home);
+  assert.equal(run(f.project, 'install-skills', '--to', f.dest, '--global', '--home', home).status, 0);
+  const status = run(f.project, 'status', '--global', '--home', home);
+  assert.match(status.stdout, /skills: 9 unchanged managed, 0 modified, 0 missing/);
+  fs.appendFileSync(path.join(f.dest, 'alc-ask', 'SKILL.md'), '\nuser change\n');
+  assert.notEqual(run(f.project, 'uninstall', '--global', '--home', home).status, 0, 'uninstall needs --yes');
+  const result = run(f.project, 'uninstall', '--global', '--home', home, '--yes');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /removed 8 unchanged ALC skill file\(s\); kept 1 modified file\(s\)/);
+  assert.ok(fs.existsSync(path.join(f.dest, 'alc-ask', 'SKILL.md')), 'modified skill survives');
+  assert.equal(fs.existsSync(path.join(home, '.alc', 'managed-skills-global.json')), false);
+});

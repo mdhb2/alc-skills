@@ -24,6 +24,18 @@ Pin a branch, tag, or commit by appending it: `npx github:mdhb2/alc-skills#<ref>
 
 Requires Node.js 18 or newer. No runtime dependencies. The `alc` command is also available after `npx` as `npx github:mdhb2/alc-skills <command>`.
 
+### Install skills globally
+
+A global install copies the skills once to a destination you choose and records ownership in your home directory (`~/.alc/`), not in a project:
+
+```sh
+npx github:mdhb2/alc-skills install-skills --global --to <your-skills-dir>
+npx github:mdhb2/alc-skills status --global
+npx github:mdhb2/alc-skills uninstall --global --yes
+```
+
+`--to` is always required; ALC does not guess your agent's location. `--home DIR` overrides the home directory. `uninstall --global` removes only files that still match the manifest.
+
 ### Where to copy the skills
 
 Copying is manual or via `install-skills --to`. ALC never guesses your agent's location.
@@ -78,9 +90,9 @@ Interrupted work resumes with `alc-resume`; decisions and evidence are recorded 
 
 ```
 alc init                         [--project DIR] [--force]
-alc install-skills --to DIR      [--project DIR] [--force]
-alc status                       [--project DIR]
-alc uninstall --yes              [--project DIR]
+alc install-skills --to DIR      [--global] [--home DIR] [--project DIR] [--force]
+alc status                       [--global] [--home DIR] [--project DIR]
+alc uninstall --yes              [--global] [--home DIR] [--project DIR]
 alc ticket create <title> | list [--status S] | show <ID> | set <ID> <draft|doing|done> [--yes]
           | archive <ID> | delete <ID> --yes
 alc task create <ticket-id> <name> --yes [--requirement required|optional] [--priority low|normal|high]

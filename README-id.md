@@ -24,6 +24,18 @@ Pin branch, tag, atau commit dengan menambahkannya: `npx github:mdhb2/alc-skills
 
 Membutuhkan Node.js 18 atau lebih baru. Tanpa dependensi runtime. Perintah `alc` juga bisa dipanggil lewat `npx github:mdhb2/alc-skills <perintah>`.
 
+### Instal skill secara global
+
+Instal global menyalin skill sekali ke tujuan yang Anda pilih dan mencatat kepemilikannya di direktori home (`~/.alc/`), bukan di proyek:
+
+```sh
+npx github:mdhb2/alc-skills install-skills --global --to <direktori-skill-anda>
+npx github:mdhb2/alc-skills status --global
+npx github:mdhb2/alc-skills uninstall --global --yes
+```
+
+`--to` selalu wajib; ALC tidak menebak lokasi agen Anda. `--home DIR` mengganti direktori home. `uninstall --global` hanya menghapus file yang masih cocok dengan manifest.
+
 ### Di mana menyalin skill
 
 Penyalinan dilakukan manual atau lewat `install-skills --to`. ALC tidak menebak lokasi agen Anda.
@@ -78,9 +90,9 @@ Pekerjaan yang terhenti dilanjutkan dengan `alc-resume`; keputusan dan bukti dic
 
 ```
 alc init                         [--project DIR] [--force]
-alc install-skills --to DIR      [--project DIR] [--force]
-alc status                       [--project DIR]
-alc uninstall --yes              [--project DIR]
+alc install-skills --to DIR      [--global] [--home DIR] [--project DIR] [--force]
+alc status                       [--global] [--home DIR] [--project DIR]
+alc uninstall --yes              [--global] [--home DIR] [--project DIR]
 alc ticket create <judul> | list [--status S] | show <ID> | set <ID> <draft|doing|done> [--yes]
           | archive <ID> | delete <ID> --yes
 alc task create <ticket-id> <nama> --yes [--requirement required|optional] [--priority low|normal|high]
