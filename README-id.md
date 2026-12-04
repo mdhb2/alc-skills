@@ -16,56 +16,11 @@ Untuk menghapus:
 npx skills remove alcs-ask alcs-build alcs-plan alcs-init alcs-explore alcs-ticket alcs-task-proposal alcs-resume alcs-log -g -y
 ```
 
-## Instal dengan npx
-
-Sumber: <https://github.com/mdhb2/alc-skills>
-
-Jalankan installer di root proyek Anda:
+Perbarui skill ke versi terbaru:
 
 ```sh
-npx github:mdhb2/alc-skills init
+npx skills update -g -y
 ```
-
-Perintah ini membuat `.alc/` (`config.md`, `tickets/`, `archive/`) dan menulis dua catatan adapter ke `.alc/adapters/` (`opencode.md`, `omp.md`).
-
-Untuk menyalin sembilan skill ke direktori skill agen Anda:
-
-```sh
-npx github:mdhb2/alc-skills install-skills --to <direktori-skill-anda>
-```
-
-Pin branch, tag, atau commit dengan menambahkannya: `npx github:mdhb2/alc-skills#<ref> init`.
-
-Membutuhkan Node.js 18 atau lebih baru. Tanpa dependensi runtime. Perintah `alc` juga bisa dipanggil lewat `npx github:mdhb2/alc-skills <perintah>`.
-
-### Instal skill secara global
-
-Instal global tidak butuh path. Jalankan:
-
-```sh
-npx github:mdhb2/alc-skills install-skills --global
-npx github:mdhb2/alc-skills status --global
-npx github:mdhb2/alc-skills uninstall --global --yes
-```
-
-Tanpa `--to`, skill disalin ke dua direktori skill global yang sudah diverifikasi ALC terhadap dokumentasi masing-masing runtime:
-
-- **OpenCode:** `~/.config/opencode/skills/`
-- **OMP:** `<agentDir>/skills/` (default `~/.omp/agent/skills/`; mengikuti `OMP_PROFILE`/`PI_PROFILE` dan `PI_CODING_AGENT_DIR`)
-
-Agen lain tidak tercakup oleh default global. Untuk agen tersebut, berikan direktori yang dibaca agennya: `install-skills --global --to <dir>`. Perintah itu hanya menginstal ke `<dir>`.
-
-Manifest kepemilikan ditulis ke `~/.alc/` (`managed-skills-global-<target>.json`), tidak pernah ke proyek. `--home DIR` mengganti direktori home. `uninstall --global` hanya menghapus file yang masih cocok dengan manifest-nya.
-
-### Di mana menyalin skill
-
-Penyalinan dilakukan manual atau lewat `install-skills --to`. ALC tidak menebak lokasi agen Anda.
-
-- **OpenCode:** proyek `.opencode/skills/` atau global `~/.config/opencode/skills/`.
-- **OMP:** proyek `<leluhur>/.omp/skills/` atau global `<agentDir>/skills/` (`<agentDir>` default-nya `~/.omp/agent`; `omp config path` adalah sumber yang berwenang).
-- **Agen lain:** gunakan `install-skills --to <dir>` dengan direktori yang dibaca agen Anda.
-
-Mulai ulang atau muat ulang agen setelah menyalin, supaya skill muncul.
 
 ## Cara kerjanya
 

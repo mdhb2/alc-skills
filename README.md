@@ -16,56 +16,11 @@ Uninstall them with:
 npx skills remove alcs-ask alcs-build alcs-plan alcs-init alcs-explore alcs-ticket alcs-task-proposal alcs-resume alcs-log -g -y
 ```
 
-## Install with npx
-
-Source: <https://github.com/mdhb2/alc-skills>
-
-Run the installer in your project root:
+Update to the latest version of the skills:
 
 ```sh
-npx github:mdhb2/alc-skills init
+npx skills update -g -y
 ```
-
-This creates `.alc/` (`config.md`, `tickets/`, `archive/`) and writes two adapter notes to `.alc/adapters/` (`opencode.md`, `omp.md`).
-
-To copy the nine skills into your agent's skills directory:
-
-```sh
-npx github:mdhb2/alc-skills install-skills --to <your-skills-dir>
-```
-
-Pin a branch, tag, or commit by appending it: `npx github:mdhb2/alc-skills#<ref> init`.
-
-Requires Node.js 18 or newer. No runtime dependencies. The `alc` command is also available after `npx` as `npx github:mdhb2/alc-skills <command>`.
-
-### Install skills globally
-
-A global install needs no path. Run:
-
-```sh
-npx github:mdhb2/alc-skills install-skills --global
-npx github:mdhb2/alc-skills status --global
-npx github:mdhb2/alc-skills uninstall --global --yes
-```
-
-Without `--to`, the skills are copied to the two global skill directories ALC has verified against each runtime's documentation:
-
-- **OpenCode:** `~/.config/opencode/skills/`
-- **OMP:** `<agentDir>/skills/` (`~/.omp/agent/skills/` by default; honors `OMP_PROFILE`/`PI_PROFILE` and `PI_CODING_AGENT_DIR`)
-
-Other agents are not covered by a global default. For them, pass the directory that agent reads: `install-skills --global --to <dir>`. That installs to `<dir>` only.
-
-Ownership manifests are written to `~/.alc/` (`managed-skills-global-<target>.json`), never to a project. `--home DIR` overrides the home directory. `uninstall --global` removes only files that still match their manifest.
-
-### Where to copy the skills
-
-Copying is manual or via `install-skills --to`. ALC never guesses your agent's location.
-
-- **OpenCode:** project `.opencode/skills/` or global `~/.config/opencode/skills/`.
-- **OMP:** project `<ancestor>/.omp/skills/` or global `<agentDir>/skills/` (`<agentDir>` is `~/.omp/agent` by default; `omp config path` is authoritative).
-- **Other agents:** use `install-skills --to <dir>` with the directory your agent reads.
-
-Restart or reload your agent after copying so the skills appear.
 
 ## How it works
 
