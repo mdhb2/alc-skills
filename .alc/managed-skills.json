@@ -1,0 +1,16 @@
+{
+  "version": "0.1.0",
+  "destination": "/tmp/tmp.HRJzSNQ0RC",
+  "files": {
+    "alcs-ask/SKILL.md": "2c54ac3c46720d0cffc6794bc302bb401dc7842b22442d6643f974e262990c75",
+    "alcs-build/SKILL.md": "16bab3db2d4a48c868ca85f19458e78ec0693d17601232f00e63335a16799235",
+    "alcs-explore/SKILL.md": "8172ffb641ec81e1cb22026766e88924b87ab05f7367fbe089455693dadfb3cd",
+    "alcs-init/SKILL.md": "5ed0afbfae13f9d50b4a1e6d7aeeed1d08a8e3386f1399189aa1558c9650ddc1",
+    "alcs-log/SKILL.md": "2f6b66efe39dc985905ad9b58184887c22e16a082d6a56868ff17186ec19bf9f",
+    "alcs-plan/SKILL.md": "62634de6c9f2e084b8153594b391edad7029989dbb260e6d8c60c86472e97ea3",
+    "alcs-resume/SKILL.md": "9a1dd318171e67e462615d1ad01bf0585f51e9ba022a0be97b1f434227b76129",
+    "alcs-task-proposal/SKILL.md": "95de86d0e3b9b16e0591c6ac66b49f34e0660e3f0910c56ab8c3da7672b28ddf",
+    "alcs-ticket/SKILL.md": "217b52ad44e558cd8bc4cdba72cb1c94f23c00733f353262fe108f9cd8d2b9af"
+  },
+  "updatedAt": "2026-12-04T07:59:05.029Z"
+}
