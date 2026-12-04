@@ -1,0 +1,122 @@
+# Agentic Lean Coding (ALC) Skills
+
+ALC is a set of nine portable agent skills for a lean, artifact-driven workflow: clarify → plan → build → verify → accept. Each skill is a single `SKILL.md` folder that any agent can read. A zero-dependency `alc` CLI manages project records under `.alc/` and copies the skills to a destination you choose.
+
+## Install with npx
+
+Run the installer in your project root:
+
+```sh
+npx agentic-lean-coding init
+```
+
+This creates `.alc/` (`config.md`, `tickets/`, `archive/`) and writes two adapter notes to `.alc/adapters/` (`opencode.md`, `omp.md`).
+
+To copy the skills into your agent's skills directory:
+
+```sh
+npx agentic-lean-coding install-skills --to <your-skills-dir>
+```
+
+> The package is not published to npm yet. Until it is, install from a local tarball:
+>
+> ```sh
+> npm pack                                   # in this repo: creates agentic-lean-coding-0.1.0.tgz
+> npx --yes --package ./agentic-lean-coding-0.1.0.tgz alc init
+> npx --yes --package ./agentic-lean-coding-0.1.0.tgz alc install-skills --to <your-skills-dir>
+> ```
+
+Requires Node.js 18 or newer. No runtime dependencies.
+
+### Where to copy the skills
+
+Copying is manual or via `install-skills --to`. ALC never guesses your agent's location.
+
+- **OpenCode:** project `.opencode/skills/` or global `~/.config/opencode/skills/`.
+- **OMP:** project `<ancestor>/.omp/skills/` or global `<agentDir>/skills/` (`<agentDir>` is `~/.omp/agent` by default; `omp config path` is authoritative).
+- **Other agents:** use `install-skills --to <dir>` with the directory your agent reads.
+
+Restart or reload your agent after copying so the skills appear.
+
+## How it works
+
+1. **Skills** (`skills/alc-*/SKILL.md`) hold the workflow. Frontmatter has only `name` and `description`, so the files stay portable.
+2. **Primary skills** (`alc-ask`, `alc-plan`, `alc-build`) run in sequence. Each one states what it must not do and ends its reply with a `👉 **Next action:**` line naming one specific next step.
+3. **Meta skills** (`alc-init`, `alc-explore`, `alc-ticket`, `alc-task-proposal`, `alc-resume`, `alc-log`) are called by the primary skills when needed.
+4. **Records** live in your project's `.alc/`: tickets as folders, tasks in `roadmap.md`, and a log per ticket.
+5. **Approval gates** are explicit. A task folder is created only after you approve it (`alc task create … --yes`). A ticket moves to `doing` or `done` only with `--yes`. A ticket can be completed only when every `required` roadmap item is `done`.
+
+The next step is always yours. Skills recommend and wait; they never switch to another skill on their own.
+
+### Enforcement is textual
+
+Skills cannot enforce permissions. The write limits (ask and plan may not write code, plan may write only under `.alc/`) are instructions in each skill's stop-condition section, not runtime rules. On OMP this is also true for the `.alc/` rule. If you need a technical boundary, use your agent's own permission system.
+
+### Typical flow
+
+```
+alc-ask  → clarifies the request, recommends alc-plan if multi-step
+alc-plan → ticket + roadmap + task proposal (prd.md, intent.md)
+           you approve → alc task create <ticket> <name> --yes
+alc-build → implements the approved task, reports evidence
+           you accept → mark the task done in roadmap.md
+```
+
+Interrupted work resumes with `alc-resume`; decisions and evidence are recorded with `alc-log`.
+
+## Skills
+
+| Skill | Kind | What it does |
+|---|---|---|
+| `alc-ask` | primary | Clarifies a request, lists risks and unknowns, and recommends the smallest next step. Does not write code. |
+| `alc-plan` | primary | Explores requirements, creates tickets and roadmaps, and drafts task proposals for your approval. Writes only under `.alc/`. |
+| `alc-build` | primary | Implements an approved task within scope and reports changed files, commands run, and results. Asks before expanding scope. |
+| `alc-init` | meta | Checks or sets up the `.alc/` layout and adapter notes without resetting existing data. |
+| `alc-explore` | meta | Investigates an unclear request, compares practical options, and records findings in the ticket. |
+| `alc-ticket` | meta | Creates, lists, shows, moves, archives, or deletes tickets. Status changes need `--yes`. |
+| `alc-task-proposal` | meta | Drafts `prd.md` and `intent.md` for a selected roadmap item. Creates the task folder only after approval. |
+| `alc-resume` | meta | Rebuilds context from `.alc/` and the repo, then summarizes done, remaining, and blockers. |
+| `alc-log` | meta | Appends dated, factual entries (decision, evidence, blocker, next) to the ticket's `log.md`. |
+
+## CLI reference
+
+```
+alc init                         [--project DIR] [--force]
+alc install-skills --to DIR      [--project DIR] [--force]
+alc status                       [--project DIR]
+alc uninstall --yes              [--project DIR]
+alc ticket create <title> | list [--status S] | show <ID> | set <ID> <draft|doing|done> [--yes]
+          | archive <ID> | delete <ID> --yes
+alc task create <ticket-id> <name> --yes [--requirement required|optional] [--priority low|normal|high]
+```
+
+- `init` never overwrites a differing adapter note unless you pass `--force`, which backs it up first in `.alc/backups/`.
+- `install-skills` keeps differing skill files as conflicts unless `--force` is passed (backup first). It records what it wrote in `.alc/managed-skills.json`.
+- `uninstall` removes only skill files that still match the manifest. `.alc/` data is kept.
+- Destination paths reject `..` traversal and symlinks inside the managed tree.
+
+## Project layout
+
+```
+skills/            nine SKILL.md folders (the package's content)
+templates/         ticket, roadmap, prd, intent, log templates; adapters/ notes
+bin/alc.js         zero-dependency CLI
+test/cli.test.js   node --test suite
+```
+
+## Develop
+
+```sh
+npm run check   # node --check bin/alc.js
+npm test        # node --test
+```
+
+## Status and limits
+
+- Tested with `node --test` (15 tests) and an `npx` install from a local tarball.
+- Not yet verified: that OpenCode and OMP discover the copied skills in a live session. See `docs/OMP-COMPATIBILITY.md` in the reference package for the OMP checks to run.
+- The design rationale is in `docs/agnostic-skills-design.md`; the requirements are in `docs/PRD-agnostic-skills.md`.
+
+## License
+
+MIT

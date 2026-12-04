@@ -1,0 +1,29 @@
+{
+  "name": "agentic-lean-coding",
+  "version": "0.1.0",
+  "description": "Portable ALC skills (SKILL.md) plus a zero-dependency alc CLI for ticket/task records and skill copying",
+  "type": "module",
+  "bin": {
+    "alc": "./bin/alc.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check bin/alc.js"
+  },
+  "license": "MIT",
+  "files": [
+    "bin",
+    "skills",
+    "templates",
+    "test"
+  ],
+  "keywords": [
+    "agent-skills",
+    "skill",
+    "workflow",
+    "lean-coding"
+  ]
+}
