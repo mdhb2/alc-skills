@@ -26,15 +26,22 @@ Membutuhkan Node.js 18 atau lebih baru. Tanpa dependensi runtime. Perintah `alc`
 
 ### Instal skill secara global
 
-Instal global menyalin skill sekali ke tujuan yang Anda pilih dan mencatat kepemilikannya di direktori home (`~/.alc/`), bukan di proyek:
+Instal global tidak butuh path. Jalankan:
 
 ```sh
-npx github:mdhb2/alc-skills install-skills --global --to <direktori-skill-anda>
+npx github:mdhb2/alc-skills install-skills --global
 npx github:mdhb2/alc-skills status --global
 npx github:mdhb2/alc-skills uninstall --global --yes
 ```
 
-`--to` selalu wajib; ALC tidak menebak lokasi agen Anda. `--home DIR` mengganti direktori home. `uninstall --global` hanya menghapus file yang masih cocok dengan manifest.
+Tanpa `--to`, skill disalin ke dua direktori skill global yang sudah diverifikasi ALC terhadap dokumentasi masing-masing runtime:
+
+- **OpenCode:** `~/.config/opencode/skills/`
+- **OMP:** `<agentDir>/skills/` (default `~/.omp/agent/skills/`; mengikuti `OMP_PROFILE`/`PI_PROFILE` dan `PI_CODING_AGENT_DIR`)
+
+Agen lain tidak tercakup oleh default global. Untuk agen tersebut, berikan direktori yang dibaca agennya: `install-skills --global --to <dir>`. Perintah itu hanya menginstal ke `<dir>`.
+
+Manifest kepemilikan ditulis ke `~/.alc/` (`managed-skills-global-<target>.json`), tidak pernah ke proyek. `--home DIR` mengganti direktori home. `uninstall --global` hanya menghapus file yang masih cocok dengan manifest-nya.
 
 ### Di mana menyalin skill
 
@@ -90,9 +97,10 @@ Pekerjaan yang terhenti dilanjutkan dengan `alc-resume`; keputusan dan bukti dic
 
 ```
 alc init                         [--project DIR] [--force]
-alc install-skills --to DIR      [--global] [--home DIR] [--project DIR] [--force]
-alc status                       [--global] [--home DIR] [--project DIR]
-alc uninstall --yes              [--global] [--home DIR] [--project DIR]
+alc install-skills --to DIR                  [--project DIR] [--force]
+alc install-skills --global [--to DIR]       [--home DIR] [--force]
+alc status [--global [--home DIR] | --project DIR]
+alc uninstall --yes [--global [--home DIR] | --project DIR]
 alc ticket create <judul> | list [--status S] | show <ID> | set <ID> <draft|doing|done> [--yes]
           | archive <ID> | delete <ID> --yes
 alc task create <ticket-id> <nama> --yes [--requirement required|optional] [--priority low|normal|high]

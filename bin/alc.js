@@ -85,12 +85,6 @@ function projectPaths(project) {
   return { alc, manifest: path.join(alc, MANIFEST_NAME), backups: path.join(alc, 'backups') };
 }
 
-// Global installs keep their ownership manifest and backups under the user's home,
-// not in any project. The destination is always given explicitly with --to.
-function globalPaths(home) {
-  const alc = path.join(home, '.alc');
-  return { alc, manifest: path.join(alc, 'managed-skills-global.json'), backups: path.join(alc, 'backups') };
-}
 
 // Writes skill files into destination; same-content is unchanged, differing
 // content is kept unless --force, which backs it up first (PRD §9.2).
@@ -423,27 +417,112 @@ function taskCommand(args, opts, project) {
   if (!appended) console.log('  roadmap.md has no task table; add a roadmap row for this task manually.');
 }
 
+
+// OMP resolves its user agent directory from a named profile, then PI_CODING_AGENT_DIR;
+// an explicit --home stays literal (docs/OMP-COMPATIBILITY.md).
+function ompAgentDir(home, homeExplicit) {
+  if (homeExplicit) return path.join(home, '.omp', 'agent');
+  const profile = (process.env.OMP_PROFILE || process.env.PI_PROFILE || '').trim();
+  if (profile && profile !== 'default') return path.join(home, '.omp', 'profiles', profile, 'agent');
+  const configured = (process.env.PI_CODING_AGENT_DIR || '').trim();
+  if (configured) return path.resolve(configured);
+  return path.join(home, '.omp', 'agent');
+}
+
+// Global targets: --to gives one explicit destination for any other agent; without it,
+// the two runtimes whose global skill directories are verified. Manifests and backups
+// live under the user's home, never in a project.
+function globalTargets(opts) {
+  const home = path.resolve(opts.home || os.homedir());
+  const alcHome = path.join(home, '.alc');
+  const backups = path.join(alcHome, 'backups');
+  const manifest = (name) => path.join(alcHome, `managed-skills-global-${name}.json`);
+  if (opts.to) return [{ name: 'custom', destination: path.resolve(opts.to), manifest: manifest('custom'), backups }];
+  return [
+    { name: 'opencode', destination: path.join(home, '.config', 'opencode', 'skills'), manifest: manifest('opencode'), backups },
+    { name: 'omp', destination: path.join(ompAgentDir(home, Boolean(opts.home)), 'skills'), manifest: manifest('omp'), backups },
+  ];
+}
+
 function installSkillsCommand(opts) {
-  if (!opts.to) throw new Error('Usage: alc install-skills --to <DIR> [--global] [--force] [--project DIR] [--home DIR]');
-  const destination = path.resolve(opts.to);
-  const label = opts.global ? 'global' : 'project';
-  let scope;
   if (opts.global) {
-    scope = globalPaths(path.resolve(opts.home || os.homedir()));
-  } else {
-    const project = path.resolve(opts.project || process.cwd());
-    if (!fs.existsSync(project) || !fs.statSync(project).isDirectory()) throw new Error(`Project directory does not exist: ${project}`);
-    scope = projectPaths(project);
+    for (const target of globalTargets(opts)) {
+      ensureDir(path.dirname(target.manifest));
+      const r = installSkills({ destination: target.destination, force: Boolean(opts.force), backupBase: target.backups, manifestPath: target.manifest });
+      console.log(`install-skills (global ${target.name}) ${target.destination}: ${r.written.length} written, ${r.unchanged.length} unchanged, ${r.conflicts.length} conflict(s) kept.`);
+      if (r.conflicts.length) console.log(`  Conflicts: ${r.conflicts.join(', ')}. Review them; rerun with --force to back up and replace.`);
+    }
+    return;
   }
-  ensureDir(scope.alc);
+  if (!opts.to) throw new Error('Usage: alc install-skills --to <DIR> [--force] [--project DIR], or alc install-skills --global [--to DIR] [--force]');
+  const destination = path.resolve(opts.to);
+  const project = path.resolve(opts.project || process.cwd());
+  if (!fs.existsSync(project) || !fs.statSync(project).isDirectory()) throw new Error(`Project directory does not exist: ${project}`);
+  const p = projectPaths(project);
+  ensureDir(p.alc);
   ensureDir(destination);
-  const result = installSkills({ destination, force: Boolean(opts.force), backupBase: scope.backups, manifestPath: scope.manifest });
-  console.log(`install-skills (${label}) ${destination}: ${result.written.length} written, ${result.unchanged.length} unchanged, ${result.conflicts.length} conflict(s) kept.`);
-  if (result.conflicts.length) console.log(`  Conflicts: ${result.conflicts.join(', ')}. Review them; rerun with --force to back up and replace.`);
+  const r = installSkills({ destination, force: Boolean(opts.force), backupBase: p.backups, manifestPath: p.manifest });
+  console.log(`install-skills ${destination}: ${r.written.length} written, ${r.unchanged.length} unchanged, ${r.conflicts.length} conflict(s) kept.`);
+  if (r.conflicts.length) console.log(`  Conflicts: ${r.conflicts.join(', ')}. Review them; rerun with --force to back up and replace.`);
+}
+
+function manifestStatus(label, manifestPath) {
+  const manifest = readJson(manifestPath, null);
+  if (!manifest) { console.log(`${label}: no ALC manifest.`); return; }
+  let managed = 0; let modified = 0; let missing = 0;
+  for (const [rel, hash] of Object.entries(manifest.files || {})) {
+    const f = safeDestination(manifest.destination, rel);
+    if (!fs.existsSync(f)) missing += 1;
+    else if (sha256(fs.readFileSync(f)) !== hash) modified += 1;
+    else managed += 1;
+  }
+  console.log(`${label} (${manifest.destination}): ${managed} unchanged managed, ${modified} modified, ${missing} missing.`);
+}
+
+// PRD §9: status reports only the ALC manifests; no runtime is assumed beyond the global targets.
+function status(project, opts = {}) {
+  if (opts.global) {
+    for (const target of globalTargets(opts)) manifestStatus(`global ${target.name}`, target.manifest);
+    return;
+  }
+  manifestStatus('project skills', projectPaths(project).manifest);
+  const p = projectPaths(project);
+  console.log(`Project data: ${fs.existsSync(p.alc) ? p.alc : 'not initialized'}`);
+}
+
+// Removes only files whose current hash matches the manifest; .alc data survives (PRD §9.2).
+function uninstallManifest(label, manifestPath) {
+  const manifest = readJson(manifestPath, null);
+  if (!manifest) { console.log(`${label}: no ALC ownership manifest; nothing removed.`); return; }
+  let removed = 0; const kept = [];
+  for (const [rel, expected] of Object.entries(manifest.files || {})) {
+    const f = safeDestination(manifest.destination, rel);
+    if (!fs.existsSync(f)) continue;
+    if (sha256(fs.readFileSync(f)) !== expected) { kept.push(rel); continue; }
+    fs.unlinkSync(f); removed += 1;
+    let dir = path.dirname(f);
+    while (isWithin(manifest.destination, dir) && dir !== manifest.destination) {
+      try { fs.rmdirSync(dir); dir = path.dirname(dir); } catch { break; }
+    }
+  }
+  fs.unlinkSync(manifestPath);
+  console.log(`${label}: removed ${removed} unchanged ALC skill file(s); kept ${kept.length} modified file(s).`);
+  if (kept.length) console.log(`  Kept: ${kept.join(', ')}`);
+}
+
+function uninstallCommand(opts) {
+  if (!opts.yes) throw new Error('Uninstall requires explicit confirmation: add --yes. Only unchanged ALC-managed skill files are removed; .alc/ data is preserved.');
+  if (opts.global) {
+    for (const target of globalTargets(opts)) uninstallManifest(`global ${target.name}`, target.manifest);
+    return;
+  }
+  const p = projectPaths(opts.project);
+  uninstallManifest('project skills', p.manifest);
+  console.log(`  Preserved project data in ${p.alc} (config, tickets, and archive).`);
 }
 
 function help() {
-  console.log(`Agentic Lean Coding ${VERSION}\n\nUsage: alc <init|update|install-skills|status|uninstall|ticket|task|help> [options]\n\ninit/update options: --project DIR --force\ninstall-skills options: --to DIR [--global] [--home DIR] [--project DIR] --force\nstatus options: [--global] [--home DIR] [--project DIR]\nuninstall options: [--global] [--home DIR] [--project DIR] --yes\nticket: create <title> [--type TYPE] | list [--status STATUS] | show <ID> | set <ID> <draft|doing|done> [--yes] | archive <ID> | delete <ID> --yes\ntask: create <ticket-id> <name> --yes [--requirement required|optional] [--priority low|normal|high]\n\nSkills are copied manually or with install-skills; ALC never guesses agent skill locations.`);
+  console.log(`Agentic Lean Coding ${VERSION}\n\nUsage: alc <init|update|install-skills|status|uninstall|ticket|task|help> [options]\n\ninit/update options: --project DIR --force\ninstall-skills options: --to DIR | --global [--to DIR] [--home DIR]; --force\nstatus options: --global [--home DIR] | --project DIR\nuninstall options: --global [--home DIR] | --project DIR; --yes required\nticket: create <title> [--type TYPE] | list [--status STATUS] | show <ID> | set <ID> <draft|doing|done> [--yes] | archive <ID> | delete <ID> --yes\ntask: create <ticket-id> <name> --yes [--requirement required|optional] [--priority low|normal|high]\n\n--global without --to installs to the verified OpenCode and OMP global skill directories. Other agents need --to DIR.`);
 }
 
 export function main(argv = process.argv.slice(2)) {
@@ -463,44 +542,7 @@ export function main(argv = process.argv.slice(2)) {
   } catch (error) { console.error(`alc: ${error.message}`); process.exitCode = 1; }
 }
 
-// PRD §9: status reports the generic manifest only; no runtime is assumed.
-function status(project, opts = {}) {
-  const p = opts.global ? globalPaths(path.resolve(opts.home || os.homedir())) : projectPaths(project);
-  const manifest = readJson(p.manifest, { files: {} });
-  let managed = 0; let modified = 0; let missing = 0;
-  for (const [rel, hash] of Object.entries(manifest.files || {})) {
-    const base = manifest.destination;
-    const f = safeDestination(base, rel);
-    if (!fs.existsSync(f)) missing += 1;
-    else if (sha256(fs.readFileSync(f)) !== hash) modified += 1;
-    else managed += 1;
-  }
-  console.log(`skills: ${managed} unchanged managed, ${modified} modified, ${missing} missing; manifest ${fs.existsSync(p.manifest) ? 'present' : 'absent'}.`);
-  console.log(opts.global ? `Global manifest: ${p.manifest}` : `Project data: ${fs.existsSync(p.alc) ? p.alc : 'not initialized'}`);
-}
 
-// Removes only files whose current hash matches the manifest; .alc data survives (PRD §9.2).
-function uninstallCommand(opts) {
-  if (!opts.yes) throw new Error('Uninstall requires explicit confirmation: add --yes. Only unchanged ALC-managed skill files are removed; .alc/ data is preserved.');
-  const p = opts.global ? globalPaths(path.resolve(opts.home || os.homedir())) : projectPaths(opts.project);
-  const manifest = readJson(p.manifest, null);
-  if (!manifest) { console.log('No ALC ownership manifest; nothing removed.'); return; }
-  let removed = 0; const kept = [];
-  for (const [rel, expected] of Object.entries(manifest.files || {})) {
-    const f = safeDestination(manifest.destination, rel);
-    if (!fs.existsSync(f)) continue;
-    if (sha256(fs.readFileSync(f)) !== expected) { kept.push(rel); continue; }
-    fs.unlinkSync(f); removed += 1;
-    let dir = path.dirname(f);
-    while (isWithin(manifest.destination, dir) && dir !== manifest.destination) {
-      try { fs.rmdirSync(dir); dir = path.dirname(dir); } catch { break; }
-    }
-  }
-  fs.unlinkSync(p.manifest);
-  console.log(`removed ${removed} unchanged ALC skill file(s); kept ${kept.length} modified file(s).`);
-  if (kept.length) console.log(`  Kept: ${kept.join(', ')}`);
-  if (!opts.global) console.log(`  Preserved project data in ${p.alc} (config, tickets, and archive).`);
-}
 
 // npm/npx exposes package bins through node_modules/.bin symlinks. Resolve both
 // paths before comparing; otherwise the CLI exits successfully without running.

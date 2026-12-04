@@ -273,39 +273,58 @@ test('help and unknown command handling', (t) => {
   assert.match(bad.stderr, /Unknown command: bogus/);
 });
 
-test('install-skills --global writes the manifest to the home directory, not the project', (t) => {
+test("install-skills --global without --to installs to the OpenCode and OMP global skill directories", (t) => {
   const f = fixture(t);
-  const home = path.join(f.root, 'home');
+  const home = path.join(f.root, "home");
   fs.mkdirSync(home);
-  const result = run(f.project, 'install-skills', '--to', f.dest, '--global', '--home', home);
+  const saved = { OMP_PROFILE: process.env.OMP_PROFILE, PI_PROFILE: process.env.PI_PROFILE, PI_CODING_AGENT_DIR: process.env.PI_CODING_AGENT_DIR };
+  delete process.env.OMP_PROFILE; delete process.env.PI_PROFILE; delete process.env.PI_CODING_AGENT_DIR;
+  try {
+    const result = run(f.project, "install-skills", "--global", "--home", home);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /global opencode/);
+    assert.match(result.stdout, /global omp/);
+    assert.deepEqual(fs.readdirSync(path.join(home, ".config", "opencode", "skills")).sort(), [...SKILL_IDS].sort());
+    assert.deepEqual(fs.readdirSync(path.join(home, ".omp", "agent", "skills")).sort(), [...SKILL_IDS].sort());
+    assert.ok(fs.existsSync(path.join(home, ".alc", "managed-skills-global-opencode.json")));
+    assert.ok(fs.existsSync(path.join(home, ".alc", "managed-skills-global-omp.json")));
+    assert.equal(fs.existsSync(path.join(f.project, ".alc")), false, "global install must not create project .alc/");
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});
+
+test("install-skills --global --to installs to the given destination only", (t) => {
+  const f = fixture(t);
+  const home = path.join(f.root, "home");
+  fs.mkdirSync(home);
+  const result = run(f.project, "install-skills", "--global", "--to", f.dest, "--home", home);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /install-skills \(global\)/);
   assert.deepEqual(fs.readdirSync(f.dest).sort(), [...SKILL_IDS].sort());
-  assert.ok(fs.existsSync(path.join(home, '.alc', 'managed-skills-global.json')), 'global manifest under home');
-  assert.equal(fs.existsSync(path.join(f.project, '.alc')), false, 'global install must not create project .alc/');
+  assert.equal(fs.existsSync(path.join(home, ".config", "opencode", "skills")), false, "--to must not also write default targets");
+  assert.ok(fs.existsSync(path.join(home, ".alc", "managed-skills-global-custom.json")));
 });
 
-test('install-skills --global requires an explicit --to destination', (t) => {
+test("install-skills without --global or --to is rejected", (t) => {
   const f = fixture(t);
-  const home = path.join(f.root, 'home');
-  fs.mkdirSync(home);
-  const result = run(f.project, 'install-skills', '--global', '--home', home);
+  const result = run(f.project, "install-skills");
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Usage: alc install-skills --to <DIR>/);
+  assert.match(result.stderr, /Usage: alc install-skills/);
 });
 
-test('status and uninstall --global act only on the global manifest and keep modified files', (t) => {
+test("status and uninstall --global act on each global manifest and keep modified files", (t) => {
   const f = fixture(t);
-  const home = path.join(f.root, 'home');
+  const home = path.join(f.root, "home");
   fs.mkdirSync(home);
-  assert.equal(run(f.project, 'install-skills', '--to', f.dest, '--global', '--home', home).status, 0);
-  const status = run(f.project, 'status', '--global', '--home', home);
-  assert.match(status.stdout, /skills: 9 unchanged managed, 0 modified, 0 missing/);
-  fs.appendFileSync(path.join(f.dest, 'alc-ask', 'SKILL.md'), '\nuser change\n');
-  assert.notEqual(run(f.project, 'uninstall', '--global', '--home', home).status, 0, 'uninstall needs --yes');
-  const result = run(f.project, 'uninstall', '--global', '--home', home, '--yes');
+  assert.equal(run(f.project, "install-skills", "--global", "--home", home).status, 0);
+  const status = run(f.project, "status", "--global", "--home", home);
+  assert.match(status.stdout, /global opencode .*: 9 unchanged managed, 0 modified, 0 missing/);
+  const edited = path.join(home, ".config", "opencode", "skills", "alc-ask", "SKILL.md");
+  fs.appendFileSync(edited, "\nuser change\n");
+  assert.notEqual(run(f.project, "uninstall", "--global", "--home", home).status, 0, "uninstall needs --yes");
+  const result = run(f.project, "uninstall", "--global", "--home", home, "--yes");
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /removed 8 unchanged ALC skill file\(s\); kept 1 modified file\(s\)/);
-  assert.ok(fs.existsSync(path.join(f.dest, 'alc-ask', 'SKILL.md')), 'modified skill survives');
-  assert.equal(fs.existsSync(path.join(home, '.alc', 'managed-skills-global.json')), false);
+  assert.match(result.stdout, /global opencode: removed 8 unchanged ALC skill file\(s\); kept 1 modified file\(s\)/);
+  assert.ok(fs.existsSync(edited), "modified skill survives");
+  assert.equal(fs.existsSync(path.join(home, ".alc", "managed-skills-global-omp.json")), false);
 });

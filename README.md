@@ -26,15 +26,22 @@ Requires Node.js 18 or newer. No runtime dependencies. The `alc` command is also
 
 ### Install skills globally
 
-A global install copies the skills once to a destination you choose and records ownership in your home directory (`~/.alc/`), not in a project:
+A global install needs no path. Run:
 
 ```sh
-npx github:mdhb2/alc-skills install-skills --global --to <your-skills-dir>
+npx github:mdhb2/alc-skills install-skills --global
 npx github:mdhb2/alc-skills status --global
 npx github:mdhb2/alc-skills uninstall --global --yes
 ```
 
-`--to` is always required; ALC does not guess your agent's location. `--home DIR` overrides the home directory. `uninstall --global` removes only files that still match the manifest.
+Without `--to`, the skills are copied to the two global skill directories ALC has verified against each runtime's documentation:
+
+- **OpenCode:** `~/.config/opencode/skills/`
+- **OMP:** `<agentDir>/skills/` (`~/.omp/agent/skills/` by default; honors `OMP_PROFILE`/`PI_PROFILE` and `PI_CODING_AGENT_DIR`)
+
+Other agents are not covered by a global default. For them, pass the directory that agent reads: `install-skills --global --to <dir>`. That installs to `<dir>` only.
+
+Ownership manifests are written to `~/.alc/` (`managed-skills-global-<target>.json`), never to a project. `--home DIR` overrides the home directory. `uninstall --global` removes only files that still match their manifest.
 
 ### Where to copy the skills
 
@@ -90,9 +97,10 @@ Interrupted work resumes with `alc-resume`; decisions and evidence are recorded 
 
 ```
 alc init                         [--project DIR] [--force]
-alc install-skills --to DIR      [--global] [--home DIR] [--project DIR] [--force]
-alc status                       [--global] [--home DIR] [--project DIR]
-alc uninstall --yes              [--global] [--home DIR] [--project DIR]
+alc install-skills --to DIR                  [--project DIR] [--force]
+alc install-skills --global [--to DIR]       [--home DIR] [--force]
+alc status [--global [--home DIR] | --project DIR]
+alc uninstall --yes [--global [--home DIR] | --project DIR]
 alc ticket create <title> | list [--status S] | show <ID> | set <ID> <draft|doing|done> [--yes]
           | archive <ID> | delete <ID> --yes
 alc task create <ticket-id> <name> --yes [--requirement required|optional] [--priority low|normal|high]
